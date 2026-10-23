@@ -17,18 +17,19 @@ const String kSession = 'Fall 2026';
 const String kDefaultIncome = '50000'; // pre-filled in the income TextField
 
 // ---------------------------------------------------------------------------
-// Color palette: ONE brand color (ink navy) on warm paper. Green and red are
-// reserved for the result, so they always mean "saved" / "overspent".
+// Color palette: "Deep forest on bone". ONE brand color (forest green) on a
+// warm bone background. The lighter green and the red are reserved for the
+// result, so they always mean "saved" / "overspent".
 // ---------------------------------------------------------------------------
-const Color kInk = Color(0xFF1D2B44); // brand: header, buttons, icons
-const Color kPaper = Color(0xFFF5F2EC); // screen background
-const Color kPaperDark = Color(0xFFE6E1D8); // backdrop behind the phone column
-const Color kSurface = Colors.white; // cards and text fields
-const Color kBorder = Color(0xFFDDD8CE); // hairline borders
-const Color kText = Color(0xFF1E2421); // main text
-const Color kMuted = Color(0xFF6B7069); // secondary text
+const Color kBrand = Color(0xFF1E4636); // brand: header, buttons, icons
+const Color kPaper = Color(0xFFF3EFE6); // screen background (bone)
+const Color kPaperDark = Color(0xFFE5DFD1); // backdrop behind the phone column
+const Color kSurface = Color(0xFFFBF9F4); // cards and text fields
+const Color kBorder = Color(0xFFDCD6C8); // hairline borders
+const Color kText = Color(0xFF1D2420); // main text
+const Color kMuted = Color(0xFF69706A); // secondary text
 const Color kSaved = Color(0xFF2F7A4D); // result: saved
-const Color kSavedTint = Color(0xFFE4F0E8);
+const Color kSavedTint = Color(0xFFE3F0E5);
 const Color kOver = Color(0xFFB23A2E); // result: overspent
 const Color kOverTint = Color(0xFFF6E4E1);
 
@@ -86,7 +87,7 @@ class ExpenseTrackerApp extends StatelessWidget {
         // Explicit scheme (no seed): every color in the app is one of the
         // constants above, so nothing gets an automatic tint.
         colorScheme: const ColorScheme.light(
-          primary: kInk,
+          primary: kBrand,
           onPrimary: Colors.white,
           surface: kPaper,
           onSurface: kText,
@@ -112,13 +113,13 @@ class ExpenseTrackerApp extends StatelessWidget {
           hintStyle: const TextStyle(color: kMuted),
           border: _fieldBorder(kBorder),
           enabledBorder: _fieldBorder(kBorder),
-          focusedBorder: _fieldBorder(kInk, width: 1.8),
+          focusedBorder: _fieldBorder(kBrand, width: 1.8),
           errorBorder: _fieldBorder(kOver),
           focusedErrorBorder: _fieldBorder(kOver, width: 1.8),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: kInk, // solid brand button
+            backgroundColor: kBrand, // solid brand button
             foregroundColor: Colors.white,
             elevation: 0,
             minimumSize: const Size.fromHeight(52),
@@ -196,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
                 decoration: const BoxDecoration(
-                  color: kInk, // flat brand color, no gradient
+                  color: kBrand, // flat brand color, no gradient
                   borderRadius: BorderRadius.vertical(
                     bottom: Radius.circular(32),
                   ),
@@ -206,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const CircleAvatar(
                       radius: 44,
                       backgroundColor: Colors.white,
-                      child: Icon(Icons.person, size: 52, color: kInk),
+                      child: Icon(Icons.person, size: 52, color: kBrand),
                     ),
                     const SizedBox(height: 16),
                     // Welcome message built from the user's name.
@@ -464,7 +465,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(kCategories[i].icon, color: kInk),
+                  Icon(kCategories[i].icon, color: kBrand),
                   const SizedBox(width: 12),
                   Expanded(flex: 5, child: Text(kCategories[i].name)),
                   const SizedBox(width: 8),
