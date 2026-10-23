@@ -401,7 +401,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               ),
             ],
           ),
-          const Divider(height: 24),
+          Divider(height: 24, color: color.withValues(alpha: 0.35)),
           _summaryRow('Total expenses', formatPkr(_total!)),
           const SizedBox(height: 6),
           _summaryRow(
