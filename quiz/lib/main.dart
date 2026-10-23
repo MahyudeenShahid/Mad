@@ -16,6 +16,22 @@ const String kRegNo = '23-SE-21';
 const String kSession = 'Fall 2026';
 const String kDefaultIncome = '50000'; // pre-filled in the income TextField
 
+// ---------------------------------------------------------------------------
+// Color palette: ONE brand color (ink navy) on warm paper. Green and red are
+// reserved for the result, so they always mean "saved" / "overspent".
+// ---------------------------------------------------------------------------
+const Color kInk = Color(0xFF1D2B44); // brand: header, buttons, icons
+const Color kPaper = Color(0xFFF5F2EC); // screen background
+const Color kPaperDark = Color(0xFFE6E1D8); // backdrop behind the phone column
+const Color kSurface = Colors.white; // cards and text fields
+const Color kBorder = Color(0xFFDDD8CE); // hairline borders
+const Color kText = Color(0xFF1E2421); // main text
+const Color kMuted = Color(0xFF6B7069); // secondary text
+const Color kSaved = Color(0xFF2F7A4D); // result: saved
+const Color kSavedTint = Color(0xFFE4F0E8);
+const Color kOver = Color(0xFFB23A2E); // result: overspent
+const Color kOverTint = Color(0xFFF6E4E1);
+
 // Expense categories required by the quiz, each with an icon for the row.
 const List<({String name, IconData icon})> kCategories = [
   (name: 'Grocery', icon: Icons.shopping_cart),
@@ -44,6 +60,14 @@ String formatPkr(double amount) {
   return 'PKR ${parts.length > 1 ? '$whole.${parts[1]}' : whole}';
 }
 
+/// Rounded outline used by every TextField (only the color/width change).
+OutlineInputBorder _fieldBorder(Color color, {double width = 1}) {
+  return OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: color, width: width),
+  );
+}
+
 void main() => runApp(const ExpenseTrackerApp());
 
 // ---------------------------------------------------------------------------
@@ -59,25 +83,44 @@ class ExpenseTrackerApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: Colors.teal,
-        scaffoldBackgroundColor: const Color(0xFFF4F6F8),
+        // Explicit scheme (no seed): every color in the app is one of the
+        // constants above, so nothing gets an automatic tint.
+        colorScheme: const ColorScheme.light(
+          primary: kInk,
+          onPrimary: Colors.white,
+          surface: kPaper,
+          onSurface: kText,
+          outline: kBorder,
+        ),
+        scaffoldBackgroundColor: kPaper,
         appBarTheme: const AppBarTheme(
+          backgroundColor: kPaper,
+          surfaceTintColor: Colors.transparent, // no color shift when scrolling
+          foregroundColor: kText,
+          elevation: 0,
+          scrolledUnderElevation: 0,
           centerTitle: false,
           titleTextStyle: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            color: kText,
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          fillColor: kSurface,
+          hintStyle: const TextStyle(color: kMuted),
+          border: _fieldBorder(kBorder),
+          enabledBorder: _fieldBorder(kBorder),
+          focusedBorder: _fieldBorder(kInk, width: 1.8),
+          errorBorder: _fieldBorder(kOver),
+          focusedErrorBorder: _fieldBorder(kOver, width: 1.8),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.teal.shade700, // solid, easy-to-see button
+            backgroundColor: kInk, // solid brand button
             foregroundColor: Colors.white,
+            elevation: 0,
             minimumSize: const Size.fromHeight(52),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -89,7 +132,7 @@ class ExpenseTrackerApp extends StatelessWidget {
       // Wrap every screen: centered column, max 430px wide (a phone width).
       // In Chrome DevTools mobile mode it simply fills the screen.
       builder: (context, child) => ColoredBox(
-        color: const Color(0xFFDDE3E8),
+        color: kPaperDark,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),
@@ -143,8 +186,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -154,13 +195,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [colors.primary, colors.tertiary],
-                  ),
-                  borderRadius: const BorderRadius.vertical(
+                decoration: const BoxDecoration(
+                  color: kInk, // flat brand color, no gradient
+                  borderRadius: BorderRadius.vertical(
                     bottom: Radius.circular(32),
                   ),
                 ),
@@ -169,15 +206,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     const CircleAvatar(
                       radius: 44,
                       backgroundColor: Colors.white,
-                      child: Icon(Icons.person, size: 52, color: Colors.teal),
+                      child: Icon(Icons.person, size: 52, color: kInk),
                     ),
                     const SizedBox(height: 16),
                     // Welcome message built from the user's name.
-                    Text(
+                    const Text(
                       'Welcome, $kUserName!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: colors.onPrimary,
+                        color: Colors.white,
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                       ),
@@ -186,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       'Reg: $kRegNo  ·  $kSession',
                       style: TextStyle(
-                        color: colors.onPrimary.withValues(alpha: 0.85),
+                        color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 14,
                       ),
                     ),
@@ -322,10 +359,15 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
             ? 'You overspent by ${formatPkr(-_remaining)} this month.'
             : 'You spent exactly your income this month.';
     final Color color = saved
-        ? const Color(0xFF2E7D32)
+        ? kSaved
         : overspent
-            ? const Color(0xFFC62828)
-            : Colors.blueGrey;
+            ? kOver
+            : kMuted;
+    final Color tint = saved
+        ? kSavedTint
+        : overspent
+            ? kOverTint
+            : kSurface;
     final IconData icon = saved
         ? Icons.check_circle
         : overspent
@@ -336,7 +378,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
       margin: const EdgeInsets.only(top: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: tint,
         border: Border.all(color: color),
         borderRadius: BorderRadius.circular(16),
       ),
@@ -416,12 +458,13 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: kSurface,
+                border: Border.all(color: kBorder),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  Icon(kCategories[i].icon, color: Colors.teal),
+                  Icon(kCategories[i].icon, color: kInk),
                   const SizedBox(width: 12),
                   Expanded(flex: 5, child: Text(kCategories[i].name)),
                   const SizedBox(width: 8),
