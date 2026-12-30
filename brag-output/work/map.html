@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<style>body{margin:0;background:#F1E7D2}#m{width:100vw;height:100vh}</style><div id="m"></div>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="/key.js"></script><script src="/vintage.js"></script>
+<script>
+const q = new URLSearchParams(location.search), c = PALETTES[q.get('p') || 'day'];
+const style = vintageStyle(c, KEY);
+for (const l of style.layers) if (l.layout && l.layout['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ''];
+style.layers = style.layers.filter(l => l.id !== 'poi');
+for (const l of style.layers) if (l.id === 'place') { l.layout['text-font'] = ['Noto Serif Regular']; l.layout['text-size'] = +q.get('ts') || 15; }
+const map = new maplibregl.Map({ container: 'm', style, center: [+q.get('lng'), +q.get('lat')], zoom: +q.get('z'), attributionControl: false, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true } });
+map.once('idle', () => { window.ready = true; });
+</script>
