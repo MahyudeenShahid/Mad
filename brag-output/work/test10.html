@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Postmark film</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Variable.ttf);font-weight:100 900}
+@font-face{font-family:Playfair;src:url(fonts/PlayfairDisplay-Variable.ttf);font-weight:400 900}
+@font-face{font-family:Playfair;src:url(fonts/PlayfairDisplay-Italic-Variable.ttf);font-weight:400 900;font-style:italic}
+*{box-sizing:border-box;margin:0}
+body{background:#000;overflow:hidden;font-family:Inter;-webkit-font-smoothing:antialiased}
+#stage{position:relative;overflow:hidden;width:var(--W);height:var(--H);background:#12100D}
+.abs{position:absolute;left:0;top:0}
+.fill{position:absolute;inset:0}
+.line{position:absolute;white-space:nowrap;font-weight:800;letter-spacing:-.042em;word-spacing:.07em;line-height:1.08}
+.w{display:inline-block;overflow:hidden;padding:.06em .05em .2em;margin:-.06em -.05em -.2em;vertical-align:top}
+.w>i{display:inline-block;font-style:inherit;will-change:transform}
+svg{display:block;overflow:visible}
+.card-p{position:absolute;border-radius:34px;background:#24262B;overflow:hidden}
+.chip{position:absolute;white-space:nowrap;display:flex;align-items:center;gap:14px;border-radius:99px;font-weight:700}
+</style></head>
+<body><div id="stage"></div><script src="lib.js"></script><script src="test10.js"></script></body></html>
